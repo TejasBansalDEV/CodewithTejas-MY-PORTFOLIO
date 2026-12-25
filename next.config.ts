@@ -23,6 +23,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   devIndicators: false,
   experimental: { agentUpgrade: false, serverActions: { bodySizeLimit: "4mb" } },
+  outputFileTracingIncludes: { "/x/card": ["./app/x/card/*"] },
   async headers() {
     const forever = [{ key: "Cache-Control", value: "public, max-age=31536000, stale-while-revalidate=86400" }];
     return [

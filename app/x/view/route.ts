@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { isAdmin, sameOrigin, visitor } from "@/lib/auth";
+import { throttle } from "@/lib/guard";
 import { maybeStore, TEXT } from "@/lib/store";
 
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|axios/i;
@@ -10,7 +11,7 @@ export async function POST(req: Request) {
   const s = maybeStore();
   const path = (await req.text()).slice(0, 120);
   const ok = s && sameOrigin(req) && /^\/[\w/-]*$/.test(path) && !BOTS.test(req.headers.get("user-agent") ?? "bot");
-  if (!ok || (await isAdmin())) return done;
+  if (!ok || (await isAdmin()) || !throttle(`view:${await visitor(false)}`, 40, 60) || !throttle("views", s.dailyViews, 86400)) return done;
   try {
     const day = new Date().toISOString().slice(0, 10);
     // Checked hourly at most, so counting views never eats a free plan's quota.

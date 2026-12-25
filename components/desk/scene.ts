@@ -202,7 +202,7 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
     const state = cam?.show === REST ? "rest" : `${type.full}|${type.at}|${blink}|${new Date().getMinutes()}`;
     if (state !== type.drawn) {
       type.drawn = state;
-      typing.draw(cam?.show === REST ? "" : type.full, type.at, blink && cam?.show !== REST);
+      typing.draw(cam?.show === REST || still ? "" : type.full, type.at, still || (blink && cam?.show !== REST), !still);
       fillTexture(gl, tex.typing, typing.c);
     }
   }
@@ -496,7 +496,8 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
     raf = 0;
     if (gone || !visible || document.hidden) return;
     raf = requestAnimationFrame(tick);
-    const dt = Math.min(64, t - last || 16);
+    // A frame can be stamped earlier than the moment that asked for it, so never step backwards.
+    const dt = clamp(t - last, 1, 64);
     // With motion turned down there is nothing to animate, so rest between changes.
     if (opt.calm && awake-- < 0 && swap >= 1 && t - lampAt > 900 && Math.floor(t / 1000) === Math.floor(last / 1000)) return;
     last = t;

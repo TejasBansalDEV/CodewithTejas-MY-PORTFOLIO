@@ -38,14 +38,14 @@ export function typingScreen(fonts: Fonts) {
   const { c, x } = canvas(SW, SH);
   return {
     c,
-    draw(full: string, count: number, cursor: boolean) {
+    draw(full: string, count: number, cursor: boolean, clock = true) {
       x.fillStyle = "#11141f";
       x.fillRect(0, 0, SW, SH);
       x.font = `400 26px ${fonts.mono}`;
       x.fillStyle = "#8f95ad";
       x.textBaseline = "alphabetic";
       const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      x.fillText(now, SW - 72 - x.measureText(now).width, 96);
+      if (clock) x.fillText(now, SW - 72 - x.measureText(now).width, 96);
       ["#4f68ea", "#f3b13c", "#e4573d"].forEach((ink, i) => {
         x.fillStyle = ink;
         x.fillRect(72 + i * 26, 74, 16, 26);

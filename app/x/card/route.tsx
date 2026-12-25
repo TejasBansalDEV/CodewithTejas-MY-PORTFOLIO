@@ -1,19 +1,28 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
-import { getSettings } from "@/lib/content";
+import { getIndex } from "@/lib/content";
 
-/** Share images for pages without a picture of their own. */
+const file = (p: string) => readFile(path.join(process.cwd(), p));
+
+/** Share images: the page's title on the wall above the real desk. */
 export async function GET(req: Request) {
-  const title = (new URL(req.url).searchParams.get("title") ?? "").slice(0, 110);
-  const s = await getSettings();
-  const inks = ["#2440c8", "#f3b13c", "#e4573d"];
+  const asked = new URL(req.url).searchParams.get("title") ?? "";
+  const { settings: s, projects, posts } = await getIndex();
+  // Only titles that are on the site, so nobody can put their own words here.
+  const title = [...projects, ...posts].find((x) => x.status === "live" && x.title === asked)?.title.slice(0, 90) ?? "";
+  const [font, desk] = await Promise.all([file("app/x/card/display.ttf"), file("app/x/card/desk.jpg")]);
+  const words = title || s.name;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#f3e8d2", color: "#1d2030", padding: 72 }}>
-        <div style={{ display: "flex", gap: 16 }}>{inks.map((c) => <div key={c} style={{ width: 34, height: 58, background: c }} />)}</div>
-        <div style={{ display: "flex", fontSize: title.length > 44 ? 74 : 104, fontWeight: 700, letterSpacing: -3, lineHeight: 1.02 }}>{title || s.name}</div>
-        <div style={{ display: "flex", fontSize: 34 }}>{title ? s.name : s.role}</div>
+      <div style={{ width: "100%", height: "100%", display: "flex", color: "#1d2030", fontFamily: "Desk" }}>
+        <img src={`data:image/jpeg;base64,${desk.toString("base64")}`} width={1200} height={630} style={{ position: "absolute", inset: 0 }} alt="" />
+        <div style={{ display: "flex", flexDirection: "column", padding: "34px 56px", width: "100%" }}>
+          <div style={{ display: "flex", fontSize: 26 }}>{title ? s.name : s.role}</div>
+          <div style={{ display: "flex", marginTop: 8, fontSize: words.length > 40 ? 48 : words.length > 22 ? 62 : words.length > 12 ? 92 : 136, letterSpacing: "-0.035em", lineHeight: 1.02 }}>{words}</div>
+        </div>
       </div>
     ),
-    { width: 1200, height: 630, headers: { "Cache-Control": "public, max-age=86400, s-maxage=604800" } },
+    { width: 1200, height: 630, fonts: [{ name: "Desk", data: font, weight: 700 }], headers: { "Cache-Control": "public, max-age=86400, s-maxage=604800" } },
   );
 }

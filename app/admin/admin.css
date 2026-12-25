@@ -11,6 +11,7 @@
 .rail nav, .rail-end { display: flex; align-items: center; gap: 0.15rem; }
 .rail nav { overflow-x: auto; scrollbar-width: none; margin-inline: -0.9rem; }
 .rail a, .rail-end button:not(.ico) { padding: 0.6rem 0.9rem; font-weight: 600; white-space: nowrap; border-radius: 0.6rem; }
+@media (max-width: 480px) { .rail nav { margin-inline: -0.5rem; } .rail nav a { padding-inline: 0.5rem; font-size: 0.97rem; } .rail nav b { margin-left: 0.25rem; } .rail-end { margin-left: -0.7rem; } }
 .rail a:hover, .rail button:hover { color: var(--accent); }
 .rail a[aria-current] { background: var(--sheet); }
 .rail nav b { margin-left: 0.4rem; padding: 0.05rem 0.45rem; border-radius: 0.5rem; background: var(--accent); color: var(--on-accent); font-size: 0.85rem; }

@@ -48,3 +48,15 @@ export async function sweep(store: Store, limits = [LOGIN, LETTER], now = Date.n
     await Promise.all(old.map((k) => store.remove(k)));
   }
 }
+
+const recent = new Map<string, number[]>();
+
+/** A quick limit kept in memory, so floods never reach the database at all. */
+export function throttle(key: string, max: number, seconds: number, now = Date.now()) {
+  if (recent.size > 5000) recent.clear();
+  const times = (recent.get(key) ?? []).filter((t) => now - t < seconds * 1000);
+  const ok = times.length < max;
+  if (ok) times.push(now);
+  recent.set(key, times);
+  return ok;
+}

@@ -60,6 +60,11 @@ export function Stage({ content, name, role }: { content: DeskContent; name: str
     };
     root.addEventListener("click", click);
 
+    // If the graphics card gives up, go back to the still picture.
+    const glass = canvas.current!, frame = stage.current!;
+    const lost = () => !off && delete frame.dataset.ready;
+    glass.addEventListener("webglcontextlost", lost);
+
     // The nameplate drifts up as you lean in.
     const drift = () => stage.current?.style.setProperty("--leave", String(Math.min(1, scrollY / innerHeight).toFixed(3)));
     drift();
@@ -69,6 +74,7 @@ export function Stage({ content, name, role }: { content: DeskContent; name: str
       if ("requestIdleCallback" in window) cancelIdleCallback(idle as number);
       else clearTimeout(idle);
       root.removeEventListener("click", click);
+      glass.removeEventListener("webglcontextlost", lost);
       removeEventListener("scroll", drift);
       desk.current?.dispose();
       desk.current = null;

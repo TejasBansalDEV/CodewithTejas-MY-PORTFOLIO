@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { attempt, sweep } from "../lib/guard.ts";
+import { attempt, sweep, throttle } from "../lib/guard.ts";
 import { cleanHtml, markdownToHtml, minutesToRead, withHeadings } from "../lib/html.ts";
 import { shares, slugify, titleFromRepo } from "../lib/model.ts";
 import { checkToken, makeToken, signingKey } from "../lib/secret.ts";
@@ -67,4 +67,11 @@ test("small helpers", () => {
   assert.equal(titleFromRepo("SNKTAXFIN_APP"), "SNKTAXFIN APP");
   assert.deepEqual(shares({ C: 750, Go: 250 }), [{ name: "C", share: 0.75 }, { name: "Go", share: 0.25 }]);
   assert.deepEqual(shares({}), []);
+});
+
+test("the in-memory limit lets a few through, then waits", () => {
+  const t = 1_000_000;
+  assert.deepEqual([0, 1, 2, 3].map((i) => throttle("a", 3, 60, t + i)), [true, true, true, false]);
+  assert.equal(throttle("b", 3, 60, t), true, "people are counted apart");
+  assert.equal(throttle("a", 3, 60, t + 61_000), true, "the window moves on");
 });

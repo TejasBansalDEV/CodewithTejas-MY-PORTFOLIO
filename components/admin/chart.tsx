@@ -26,7 +26,7 @@ export function ViewsChart({ views: { days, paths }, titles }: { views: Views; t
       {table ? (
         <div className="scroll"><table><thead><tr><th>Day</th><th>Views</th><th>People</th></tr></thead><tbody>{[...days].reverse().map((x) => <tr key={x.day}><td>{short(x.day)}</td><td>{x.views}</td><td>{x.people}</td></tr>)}</tbody></table></div>
       ) : (
-        <div className="chart" onPointerLeave={() => setAt(null)}>
+        <div className="chart" ref={(el) => void (el && (el.scrollLeft = 9999))} onPointerLeave={() => setAt(null)}>
           <svg viewBox={`0 0 ${W} ${H + 26}`} role="img" aria-label={`Views a day for the last 30 days. The busiest day had ${most}.`}>
             {Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).map((v) => <g key={v}><line x1={left} x2={W} y1={y(v)} y2={y(v)} className="gridline" /><text x={left - 10} y={y(v) + 4} textAnchor="end">{v}</text></g>)}
             {days.map((x, i) => {
