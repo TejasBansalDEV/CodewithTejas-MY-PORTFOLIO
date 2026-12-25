@@ -3,15 +3,16 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import { getIndex } from "@/lib/content";
 
-const file = (p: string) => readFile(path.join(process.cwd(), p));
-
 /** Share images: the page's title on the wall above the real desk. */
 export async function GET(req: Request) {
   const asked = new URL(req.url).searchParams.get("title") ?? "";
   const { settings: s, projects, posts } = await getIndex();
   // Only titles that are on the site, so nobody can put their own words here.
   const title = [...projects, ...posts].find((x) => x.status === "live" && x.title === asked)?.title.slice(0, 90) ?? "";
-  const [font, desk] = await Promise.all([file("app/x/card/display.ttf"), file("app/x/card/desk.jpg")]);
+  const [font, desk] = await Promise.all([
+    readFile(path.join(process.cwd(), "app/x/card/display.ttf")),
+    readFile(path.join(process.cwd(), "app/x/card/desk.jpg")),
+  ]);
   const words = title || s.name;
   return new ImageResponse(
     (
