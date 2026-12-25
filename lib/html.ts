@@ -27,7 +27,7 @@ export function cleanHtml(dirty: string, base?: string): string {
 }
 
 export function markdownToHtml(md: string, repo?: string) {
-  return cleanHtml(marked.parse(md, { async: false, gfm: true }), repo);
+  return cleanHtml(marked.parse(md, { async: false, gfm: true }).replace(/\n<\/code><\/pre>/g, "</code></pre>"), repo);
 }
 
 export const plainText = (html: string) =>

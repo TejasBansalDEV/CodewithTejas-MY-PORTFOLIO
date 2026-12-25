@@ -54,7 +54,7 @@ export const solidFS = /* glsl */ `
   void main() {
     vec3 N = normalize(vNor), V = normalize(uEye - vPos);
     vec3 day = texture(uDay, vLight).rgb, lamp = texture(uLampMap, vLight).rgb, night = texture(uNightMap, vLight).rgb;
-    day *= day * uRange.x; lamp *= lamp * uRange.y; night *= night * uRange.z * 1.45;
+    day *= day * uRange.x; lamp *= lamp * uRange.y; night *= night * uRange.z;
     vec3 light = mix(day, night, uNight) + lamp * uLamp;
     vec3 base = vCol;
     if (vPart == 1) {

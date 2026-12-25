@@ -20,7 +20,7 @@ import bmesh
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "public", "desk")
+OUT = os.environ.get("BAKE_OUT") or os.path.join(HERE, "..", "public", "desk")
 random.seed(7)
 
 # Part ids travel with every vertex so one draw call can still move pieces.

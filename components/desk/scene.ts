@@ -32,12 +32,12 @@ type Meta = {
 
 /** Where the camera goes. w and h are how much of the scene must fit, in desk
     units, so every screen shape gets a composed picture instead of a crop. */
-type Pose = { at: V3; from: V3; w: number; h: number; tall: { at: V3; w: number; h: number }; card: boolean; night: number };
+type Pose = { at: V3; from: V3; w: number; h: number; tall: { at: V3; w: number; h: number }; card: boolean; night: number; fill?: number };
 const POSES: Record<string, Pose> = {
-  hero: { at: [0, 5.45, 0], from: [0, 0.15, 1], w: 20.4, h: 12.4, tall: { at: [-0.4, 3.7, 0], w: 9.6, h: 9.4 }, card: false, night: 0 },
-  screen: { at: [0, 4.35, -0.7], from: [-0.13, 0.035, 1], w: 7.4, h: 7.4, tall: { at: [0, 3.7, -0.7], w: 6.3, h: 5.1 }, card: true, night: 0 },
-  notebook: { at: [6.3, 0.2, 1.4], from: [-0.1, 1.05, 0.8], w: 6.4, h: 4.6, tall: { at: [6.4, 0.2, 1.4], w: 5.0, h: 3.7 }, card: true, night: 1 },
-  shelf: { at: [4.9, 4.1, -1.4], from: [0.16, 0.13, 1], w: 9.4, h: 9.6, tall: { at: [4.9, 4.2, -1.4], w: 8.4, h: 9.2 }, card: true, night: 1 },
+  hero: { at: [0, 5.45, 0], from: [0, 0.15, 1], w: 20.4, h: 12.4, tall: { at: [-0.35, 4.5, 0], w: 8.7, h: 9.4 }, card: false, night: 0 },
+  screen: { at: [0, 4.7, -0.7], from: [-0.13, 0.035, 1], w: 7.6, h: 8.7, tall: { at: [0, 4.75, -0.7], w: 6.3, h: 5.1 }, card: true, night: 0 },
+  notebook: { at: [6.3, 0.2, 1.4], from: [-0.1, 1.05, 0.8], w: 6.4, h: 4.6, tall: { at: [6.4, 0.2, 1.4], w: 5.0, h: 3.7 }, card: true, night: 1, fill: 1.3 },
+  shelf: { at: [6.6, 2.7, -1.6], from: [0.12, 0.12, 1], w: 6.2, h: 6.6, tall: { at: [5.9, 2.4, -1.6], w: 6.6, h: 6.0 }, card: true, night: 1, fill: 2.3 },
   envelope: { at: [-4.9, 2.6, 0.6], from: [0.14, 0.34, 1], w: 9.4, h: 8.0, tall: { at: [-5.2, 2.8, 0.6], w: 6.6, h: 8.4 }, card: false, night: 1 },
 };
 
@@ -199,16 +199,17 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
       }
     }
     const blink = opt.calm || Math.floor(t / 530) % 2 === 0 || type.next - t < 200;
-    const state = `${type.full}|${type.at}|${blink}|${new Date().getMinutes()}`;
+    const state = cam?.show === REST ? "rest" : `${type.full}|${type.at}|${blink}|${new Date().getMinutes()}`;
     if (state !== type.drawn) {
       type.drawn = state;
-      typing.draw(type.full, type.at, blink);
+      typing.draw(cam?.show === REST ? "" : type.full, type.at, blink && cam?.show !== REST);
       fillTexture(gl, tex.typing, typing.c);
     }
   }
 
   // ----------------------------------------------------------------- scroll
 
+  const REST = -2; // the screen goes quiet where a card would cover its words
   type Stop = { pose: Pose; show: number; a: number; b: number; end: number };
   let stops: Stop[] = [];
   let W = 1, H = 1, scale = 1, tallness = 0;
@@ -248,7 +249,7 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
       sx = 1 - fx;
     }
     const far = Math.max(h / (2 * tan * fy), w / (2 * tan * tallness * fx));
-    return { eye: add(at, mul(norm(p.from), far)), at, tan, sx, sy, night: p.night };
+    return { eye: add(at, mul(norm(p.from), far)), at, tan, sx, sy, night: p.night, fill: p.fill ?? 0 };
   }
 
   function goal() {
@@ -265,7 +266,7 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
         const lift = stops[i].pose === stops[i + 1].pose ? 0 : Math.sin(Math.PI * t) * 1.1;
         return {
           eye: add(mix3(A.eye, B.eye, t), [0, lift * 0.5, lift * 1.6]) as V3, at: mix3(A.at, B.at, t), tan: mix(A.tan, B.tan, t),
-          sx: mix(A.sx, B.sx, t), sy: mix(A.sy, B.sy, t), night: mix(A.night, B.night, t), show, s,
+          sx: mix(A.sx, B.sx, t), sy: mix(A.sy, B.sy, t), night: mix(A.night, B.night, t), fill: mix(A.fill, B.fill, t), show, s,
         };
       }
       i++;
@@ -307,7 +308,7 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
     if (!cam || opt.calm || still) cam = g;
     else {
       const k = 1 - Math.exp(-dt * 0.0085);
-      cam = { ...g, eye: mix3(cam.eye, g.eye, k), at: mix3(cam.at, g.at, k), tan: mix(cam.tan, g.tan, k), sx: mix(cam.sx, g.sx, k), sy: mix(cam.sy, g.sy, k), night: mix(cam.night, g.night, k) };
+      cam = { ...g, eye: mix3(cam.eye, g.eye, k), at: mix3(cam.at, g.at, k), tan: mix(cam.tan, g.tan, k), sx: mix(cam.sx, g.sx, k), sy: mix(cam.sy, g.sy, k), night: mix(cam.night, g.night, k), fill: mix(cam.fill, g.fill, k) };
     }
     const wantNight = dark ? 1 : cam.night;
     night = opt.calm || still ? wantNight : mix(night, wantNight, 1 - Math.exp(-dt * 0.006));
@@ -399,7 +400,7 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
     }
     p = prog.solid;
     gl.useProgram(p.p);
-    put(p, "uRange", [range.day, range.lamp, range.night]);
+    put(p, "uRange", [range.day, range.lamp, range.night * (1.45 + cam.fill)]);
     put(p, "uBulb", meta.lamp.bulb);
     bind(p, "uDay", 0, tex.day);
     bind(p, "uLampMap", 1, tex.lamp);
@@ -426,7 +427,7 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
       gl.useProgram(p.p);
       put(p, "uView", v.m, "m4");
       put(p, "uAt", [meta.books.at[0], meta.books.front, meta.books.width, meta.books.height]);
-      put(p, "uRange", [range["books-day"], range["books-lamp"], range["books-night"]]);
+      put(p, "uRange", [range["books-day"], range["books-lamp"], range["books-night"] * (1.45 + cam.fill)]);
       put(p, "uNight", night);
       put(p, "uLamp", lamp);
       bind(p, "uMap", 0, tex.books);

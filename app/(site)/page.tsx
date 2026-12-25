@@ -94,7 +94,7 @@ export default async function Home() {
             </div>
           </section>
 
-          <section className="beat" id="about" data-pose="shelf" aria-label="About">
+          <section className="beat" id="about" data-pose="shelf" data-show={-2} aria-label="About">
             <div className="hold">
               <div className="card rise" data-solid>
                 <h2>Hi, I&rsquo;m {first}</h2>
@@ -111,10 +111,10 @@ export default async function Home() {
           </section>
 
           {shelf.length > 0 && (
-            <section className="beat project" data-pose="shelf" aria-label="Languages">
+            <section className="beat project" data-pose="shelf" data-show={-2} aria-label="Languages">
               <div className="hold">
                 <div className="card rise" data-solid>
-                  <h2>The shelf is real</h2>
+                  <h2>What I write in</h2>
                   <p className="quiet-text">Each book is a language in my public GitHub code. The more I&rsquo;ve written in it, the thicker the book.</p>
                   <dl className="facts">
                     {shelf.map((l) => <div key={l.name}><dt>{l.name}</dt><dd>{l.share < 0.01 ? "under 1" : Math.round(l.share * 100)}%</dd></div>)}

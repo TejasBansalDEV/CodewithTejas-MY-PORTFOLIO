@@ -67,12 +67,11 @@ def bake(ob, name, w, h, margin):
     return px.reshape(h, w, 4)[::-1, :, :3].copy()
 
 
-def denoise(px, strength):
-    """Median to kill fireflies, then an edge-aware blur in a perceptual space."""
-    s = np.sqrt(np.clip(px, 0, None))
-    med = cv2.medianBlur(s.astype(np.float32), 3)
-    s = np.where(np.abs(s - med) > .12, med, s)
-    return cv2.bilateralFilter(s.astype(np.float32), 7, strength, 2.2) ** 2
+def denoise(px):
+    """Clears the grain a path tracer leaves, with a filter trained on light maps."""
+    import pyoidn
+    px = np.ascontiguousarray(np.nan_to_num(np.clip(px, 0, 40)).astype(np.float32))
+    return np.clip(np.asarray(pyoidn.denoise(px, filter_type="RTLightmap")), 0, None)
 
 
 def encode(px, cap=9e9):
@@ -228,14 +227,16 @@ def build(D):
         if REUSE and os.path.exists(kept):
             px = np.load(kept).astype(np.float32)
         else:
-            px = denoise(bake(main, group, SIZE, SIZE, 12), .05)
+            raw = bake(main, group, SIZE, SIZE, 12)
+            np.save(os.path.join(CACHE, f"raw-{group}.npy"), raw.astype(np.float16))
+            px = denoise(raw)
             np.save(kept, px.astype(np.float16))
         rgb, meta["range"][group] = encode(px, 2.6)
         save(os.path.join(D.OUT, f"light-{group}.webp"), rgb, 82)
         save(os.path.join(D.OUT, f"light-{group}-sm.webp"), cv2.resize(rgb, (SIZE // 2, SIZE // 2), interpolation=cv2.INTER_AREA), 78)
         s.cycles.samples = SAMPLES * 6
-        wall_px[group] = cv2.GaussianBlur(denoise(bake(wall, "w" + group, 680, 420, 0), .1), (0, 0), 2.6).mean(-1)
-        book_px[group] = denoise(bake(books, "b" + group, 256, 160, 0), .1).mean(-1)
+        wall_px[group] = cv2.GaussianBlur(denoise(bake(wall, "w" + group, 680, 420, 0)), (0, 0), 2.6).mean(-1)
+        book_px[group] = denoise(bake(books, "b" + group, 256, 160, 0)).mean(-1)
         s.cycles.samples = SAMPLES
         print(f"{group} baked in {time.time() - t:.0f}s", flush=True)
     for name, maps in (("wall", wall_px), ("books", book_px)):

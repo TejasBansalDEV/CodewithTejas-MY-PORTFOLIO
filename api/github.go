@@ -35,7 +35,11 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, stop := context.WithTimeout(r.Context(), 9*time.Second)
 	defer stop()
-	gh := ghsync.Client{Base: "https://api.github.com", Token: os.Getenv("GITHUB_TOKEN"), HTTP: http.DefaultClient}
+	base := os.Getenv("GITHUB_API_URL") // set only to test against a stand-in
+	if base == "" {
+		base = "https://api.github.com"
+	}
+	gh := ghsync.Client{Base: base, Token: os.Getenv("GITHUB_TOKEN"), HTTP: http.DefaultClient}
 
 	var out any
 	var err error

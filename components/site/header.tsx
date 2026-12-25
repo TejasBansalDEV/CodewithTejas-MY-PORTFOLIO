@@ -27,7 +27,7 @@ export function Header({ name }: { name: string }) {
     <>
       <a className="skip" href="#main">Skip to the content</a>
       <header className={`top${path === "/" && atTop ? " home-top" : ""}`}>
-        <Link className="tag me" href="/">{name}</Link>
+        <Link className="tag me" href="/" aria-label={name}>{name.split(" ")[0]}<span className="rest">&nbsp;{name.split(" ").slice(1).join(" ")}</span></Link>
         <div className="tag">
           <nav aria-label="Main">
             <Link href="/work" aria-current={here("/work")}>Work</Link>
