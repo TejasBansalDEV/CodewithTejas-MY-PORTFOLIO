@@ -29,7 +29,7 @@ The site works with any of these. Fill in one, and it finds out which by itself.
 
 <details><summary><b>Supabase</b>: where to find the setting</summary>
 
-1. Make a project and save the database password it gives you.
+1. Make a project. Choose a long database password of letters and numbers only (symbols can break the link in step 3), and save it.
 2. Press **Connect** and copy the **Transaction pooler** link. It has port `6543` in it.
 3. Replace `[YOUR-PASSWORD]` in the link with the password. That whole link is `DATABASE_URL`.
 

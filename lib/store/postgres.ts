@@ -15,9 +15,17 @@ const SCHEMA = `
   alter table site_documents enable row level security;
 `;
 
+function parseUrl(connection: string) {
+  const text = connection.trim().replace(/^(["'])(.*)\1$/, "$2");
+  if (/\[YOUR[-_ ]?PASSWORD\]/i.test(text)) throw new StoreError("DATABASE_URL still says [YOUR-PASSWORD]. Put the real database password there, without the brackets.");
+  if (!/^postgres(ql)?:\/\//.test(text)) throw new StoreError("DATABASE_URL should start with postgresql://. Copy the whole connection string.");
+  if (!URL.canParse(text)) throw new StoreError("DATABASE_URL could not be read. A database password with symbols such as # / ? can cause this: reset it to letters and numbers only.");
+  return new URL(text);
+}
+
 /** Any Postgres: Supabase, Neon, Prisma Postgres, your own. */
 export function postgresStore(connection: string): Store {
-  const url = new URL(connection);
+  const url = parseUrl(connection);
   const local = ["localhost", "127.0.0.1", "[::1]", ""].includes(url.hostname);
   const supabase = /\.supabase\.(com|co)$/.test(url.hostname);
   for (const p of ["sslmode", "channel_binding", "pgbouncer", "supa"]) url.searchParams.delete(p);

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { generateKeyPairSync, randomBytes, verify } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -72,4 +72,46 @@ test("the database is picked from whichever settings exist", () => {
   assert.equal(pickStore({ DATABASE_URL: "postgres://u:p@x.neon.tech/db", DBBYTE_API_KEY: "k", DATABASE: "neon" })?.name, "Neon");
   assert.throws(() => pickStore({ DBBYTE_API_KEY: "k" }), /DBBYTE_BUCKET/);
   assert.equal(parseAccount(Buffer.from(account).toString("base64")).project_id, "p");
+});
+
+test("a mistyped DATABASE_URL is explained in plain words", () => {
+  const said = (DATABASE_URL: string) => {
+    try { pickStore({ DATABASE_URL }); return ""; } catch (e) { return (e as Error).message; }
+  };
+  assert.match(said("postgresql://postgres.abc:[YOUR-PASSWORD]@aws-0-eu.pooler.supabase.com:6543/postgres"), /YOUR-PASSWORD/);
+  assert.match(said("https://abc.supabase.co"), /postgresql:/);
+  assert.match(said("postgresql://postgres:a#b/c@host:6543/postgres"), /letters and numbers/);
+  assert.equal(said('"postgresql://postgres.abc:p@ss@aws-0-eu.pooler.supabase.com:6543/postgres"'), "");
+});
+
+test("Firebase: the key is signed the way Google checks it, and the pass is reused", async () => {
+  const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const account = JSON.stringify({ project_id: "p", client_email: "me@p.iam.gserviceaccount.com", private_key: privateKey.export({ type: "pkcs8", format: "pem" }), private_key_id: "k1" });
+  const real = globalThis.fetch;
+  let passes = 0;
+  const seen: string[] = [];
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    if (url === "https://oauth2.googleapis.com/token") {
+      passes++;
+      const [h, c, sig] = (init.body as URLSearchParams).get("assertion")!.split(".");
+      assert.ok(verify("RSA-SHA256", Buffer.from(`${h}.${c}`), publicKey, Buffer.from(sig, "base64url")), "signature");
+      const claim = JSON.parse(Buffer.from(c, "base64url").toString());
+      assert.equal(claim.iss, "me@p.iam.gserviceaccount.com");
+      assert.equal(claim.exp - claim.iat, 3600);
+      return Response.json({ access_token: "pass-1", expires_in: 3600 });
+    }
+    seen.push(`${new URL(url).host} ${(init.headers as Record<string, string>).Authorization}`);
+    return Response.json({ error: { message: "none" } }, { status: 404 });
+  }) as typeof fetch;
+  try {
+    for (const raw of [account, Buffer.from(account).toString("base64")]) {
+      const s = firestoreStore(raw, "");
+      await s.get("a").catch(() => {});
+      await s.get("b").catch(() => {});
+    }
+  } finally {
+    globalThis.fetch = real;
+  }
+  assert.equal(passes, 2, "one sign-in for each store, not for each request");
+  assert.ok(seen.length >= 4 && seen.every((x) => x === "firestore.googleapis.com Bearer pass-1"), seen.join());
 });
