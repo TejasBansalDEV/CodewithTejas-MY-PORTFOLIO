@@ -68,14 +68,15 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
   const small = Math.min(innerWidth, innerHeight) < 700 || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096;
   const sm = small && !still ? "-sm" : "";
 
+  const v = `?v=${process.env.NEXT_PUBLIC_DESK}`;
   const [meta, blob, day, lampMap, nightMap, wallMap, bookMap] = await Promise.all([
-    fetch("/desk/desk.json").then((r) => r.json() as Promise<Meta>),
-    fetch("/desk/desk.bin").then((r) => new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()),
-    bitmap(`/desk/light-day${sm}.webp`),
-    bitmap(`/desk/light-lamp${sm}.webp`),
-    bitmap(`/desk/light-night${sm}.webp`),
-    bitmap("/desk/wall.webp"),
-    bitmap("/desk/books.webp"),
+    fetch(`/desk/desk.json${v}`).then((r) => r.json() as Promise<Meta>),
+    fetch(`/desk/desk.bin${v}`).then((r) => new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()),
+    bitmap(`/desk/light-day${sm}.webp${v}`),
+    bitmap(`/desk/light-lamp${sm}.webp${v}`),
+    bitmap(`/desk/light-night${sm}.webp${v}`),
+    bitmap(`/desk/wall.webp${v}`),
+    bitmap(`/desk/books.webp${v}`),
     ...[`800 40px ${opt.fonts.sans}`, `500 40px ${opt.fonts.mono}`, `500 40px ${opt.fonts.hand}`].map((f) => document.fonts.load(f).catch(() => [])),
   ]);
 

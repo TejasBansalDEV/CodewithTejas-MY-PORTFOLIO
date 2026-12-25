@@ -10,7 +10,7 @@ type Desk = {
 
 let loading: Promise<Desk> | null = null;
 const load = () =>
-  (loading ??= fetch("/desk.wasm")
+  (loading ??= fetch(`/desk.wasm?v=${process.env.NEXT_PUBLIC_DESK}`)
     .then((r) => r.arrayBuffer())
     .then((b) => WebAssembly.instantiate(b))
     .then(({ instance }) => instance.exports as unknown as Desk)

@@ -107,7 +107,7 @@ p { text-wrap: pretty; }
 .stage canvas, .stage .still { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage canvas { opacity: 0; transition: opacity 0.7s; }
 .stage[data-ready] canvas { opacity: 1; }
-.stage .still { object-fit: contain; object-position: 50% 100%; transition: opacity 0.7s 0.15s; }
+.stage .still { z-index: -1; object-fit: contain; object-position: 50% 100%; transition: opacity 0.7s 0.15s; }
 @media (max-aspect-ratio: 19/20) { .stage .still { top: auto; bottom: 0; height: 58%; object-fit: cover; } }
 .stage[data-ready] .still { opacity: 0; }
 .stage .still.dark, [data-theme="dark"] .stage .still.light { display: none; }

@@ -1,4 +1,11 @@
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+
+// The desk's model and its light only work as a matching set, so they share a
+// version in their address. A browser can then never mix an old one with a new one.
+const set = createHash("sha256").update(readFileSync("public/desk.wasm"));
+for (const f of readdirSync("public/desk").sort()) set.update(readFileSync(`public/desk/${f}`));
 
 // While developing, the Go and Python services run on their own ports.
 // On Vercel they are deployed from /api and need no rewrites.
@@ -19,6 +26,7 @@ const csp = [
 ].join("; ");
 
 const config: NextConfig = {
+  env: { NEXT_PUBLIC_DESK: set.digest("hex").slice(0, 8) },
   poweredByHeader: false,
   reactStrictMode: true,
   devIndicators: false,

@@ -91,8 +91,8 @@ export function Stage({ content, name, role }: { content: DeskContent; name: str
         <p>{role}</p>
         <h1>{words.map((w, i) => <span key={i}>{w}{i < words.length - 1 && "\u00a0"}</span>)}</h1>
       </div>
-      <img className="still light" src="/desk/still-day.webp" alt="" decoding="async" />
-      <img className="still dark" src="/desk/still-night.webp" alt="" decoding="async" />
+      <img className="still light" src={`/desk/still-day.webp?v=${process.env.NEXT_PUBLIC_DESK}`} alt="" decoding="async" />
+      <img className="still dark" src={`/desk/still-night.webp?v=${process.env.NEXT_PUBLIC_DESK}`} alt="" decoding="async" />
       <canvas ref={canvas} aria-hidden />
     </div>
   );
