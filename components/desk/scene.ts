@@ -35,7 +35,7 @@ type Meta = {
 type Pose = { at: V3; from: V3; w: number; h: number; tall: { at: V3; w: number; h: number }; card: boolean; night: number; fill?: number };
 const POSES: Record<string, Pose> = {
   hero: { at: [0, 5.45, 0], from: [0, 0.15, 1], w: 20.4, h: 12.4, tall: { at: [-0.35, 4.5, 0], w: 8.7, h: 9.4 }, card: false, night: 0 },
-  screen: { at: [0, 4.7, -0.7], from: [-0.13, 0.035, 1], w: 7.6, h: 8.7, tall: { at: [0, 4.75, -0.7], w: 6.3, h: 5.1 }, card: true, night: 0 },
+  screen: { at: [0, 4.7, -0.7], from: [-0.13, 0.035, 1], w: 7.6, h: 8.7, tall: { at: [0, 4.95, -0.7], w: 6.3, h: 7.2 }, card: true, night: 0 },
   notebook: { at: [6.3, 0.2, 1.4], from: [-0.1, 1.05, 0.8], w: 6.4, h: 4.6, tall: { at: [6.4, 0.2, 1.4], w: 5.0, h: 3.7 }, card: true, night: 1, fill: 1.3 },
   shelf: { at: [6.6, 2.7, -1.6], from: [0.12, 0.12, 1], w: 6.2, h: 6.6, tall: { at: [5.9, 2.4, -1.6], w: 6.6, h: 6.0 }, card: true, night: 1, fill: 2.3 },
   envelope: { at: [-4.9, 2.6, 0.6], from: [0.14, 0.34, 1], w: 9.4, h: 8.0, tall: { at: [-5.2, 2.8, 0.6], w: 6.6, h: 8.4 }, card: false, night: 1 },

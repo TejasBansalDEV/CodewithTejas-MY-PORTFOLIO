@@ -67,13 +67,13 @@ function Bar({ editor }: { editor: Editor }) {
   );
   return (
     <div className="bar-tools" role="toolbar" aria-label="Formatting">
-      {b("Heading", "H2", on.h2, () => c().toggleHeading({ level: 2 }).run())}
-      {b("Smaller heading", "H3", on.h3, () => c().toggleHeading({ level: 3 }).run())}
+      {b("H2, heading", "H2", on.h2, () => c().toggleHeading({ level: 2 }).run())}
+      {b("H3, smaller heading", "H3", on.h3, () => c().toggleHeading({ level: 3 }).run())}
       {b("Bold (Ctrl B)", <b>B</b>, on.bold, () => c().toggleBold().run())}
       {b("Italic (Ctrl I)", <i>I</i>, on.italic, () => c().toggleItalic().run())}
       {b("Link", "Link", on.link, () => setLink(link === null ? (editor.getAttributes("link").href ?? "") : null))}
       {b("Bullet list", "• List", on.ul, () => c().toggleBulletList().run())}
-      {b("Numbered list", "1. List", on.ol, () => c().toggleOrderedList().run())}
+      {b("1. List, numbered", "1. List", on.ol, () => c().toggleOrderedList().run())}
       {b("Quote", "Quote", on.quote, () => c().toggleBlockquote().run())}
       {b("Inline code", <code>x</code>, on.code, () => c().toggleCode().run())}
       {b("Code block", "Code", on.block, () => c().toggleCodeBlock().run())}

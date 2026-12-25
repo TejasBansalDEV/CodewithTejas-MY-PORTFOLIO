@@ -45,5 +45,5 @@ export async function visitor(withBrowser = true) {
 /** Refuses requests that were started by another website. */
 export function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");
-  return !origin || new URL(origin).host === (req.headers.get("x-forwarded-host") ?? req.headers.get("host"));
+  return !origin || (URL.canParse(origin) ? new URL(origin).host : "") === (req.headers.get("x-forwarded-host") ?? req.headers.get("host"));
 }

@@ -94,6 +94,7 @@ export function Editor({ kind, page: first, html: firstHtml }: Props) {
 
   return (
     <>
+      <h1 className="sr">Edit {page.title || "an untitled page"}</h1>
       <div className="title stick">
         <Link className="link" href={isProject ? "/admin/work" : "/admin/writing"} onClick={(e) => touched.current && !confirm("Leave without saving? This browser keeps a copy.") && e.preventDefault()}>All {isProject ? "projects" : "posts"}</Link>
         <div className="acts">
