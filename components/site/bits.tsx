@@ -64,7 +64,7 @@ export function Like({ id, count }: { id: string; count: number }) {
   }
   return (
     <button className="like" aria-pressed={on} onClick={flip}>
-      <Heart /> {n} {n === 1 ? "like" : "likes"}
+      <Heart /> {n ? `${n} ${n === 1 ? "like" : "likes"}` : "Like"}
     </button>
   );
 }
