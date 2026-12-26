@@ -358,10 +358,12 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
     const { range, wallRef } = meta;
     const time = still ? 4 : t / 1000;
     gl.viewport(0, 0, canvas.width, canvas.height);
+    // Depth writing has to be on before clearing, or the last frame's depth stays
+    // behind and hides things whenever the browser has not wiped the canvas itself.
+    gl.depthMask(true);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
-    gl.depthMask(true);
 
     // Wall light first: it blends straight onto the page behind the canvas.
     gl.enable(gl.BLEND);
@@ -492,7 +494,7 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
 
   // ------------------------------------------------------------------- loop
 
-  let raf = 0, last = 0, slow = 0, frames = 0;
+  let raf = 0, last = 0, slow = 0, frames = 0, drops = 0, first = 0;
   function tick(t: number) {
     raf = 0;
     if (gone || !visible || document.hidden) return;
@@ -504,10 +506,19 @@ export async function createDesk(canvas: HTMLCanvasElement, root: HTMLElement, o
     last = t;
     draw(t, dt);
     // If this device cannot keep up, trade sharpness for smoothness.
-    if (!still && ++frames > 20) {
+    if (!still && drops >= 0 && ++frames > 20) {
       slow = mix(slow || dt, dt, 0.06);
-      if (slow > 23 && scale > 0.55 && frames > 60) {
-        scale *= 0.82;
+      if (slow > 23 && frames > 60) {
+        first ||= slow;
+        if (drops === 2 && slow > first * 0.9) {
+          // Fewer pixels changed nothing, so something else sets the pace (a phone
+          // saving battery runs at 30 frames a second). Go back to sharp and stay there.
+          scale = 1;
+          drops = -1;
+        } else if (scale > 0.55) {
+          scale *= 0.82;
+          drops++;
+        } else drops = -1;
         slow = 0;
         frames = 0;
         measure();
