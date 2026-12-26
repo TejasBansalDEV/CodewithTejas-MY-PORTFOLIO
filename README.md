@@ -91,15 +91,24 @@ Open `/admin` and sign in. The overview lists what is left to do.
 
 ## Run it on your computer
 
+You need [Node.js](https://nodejs.org) 22 or newer.
+
 ```bash
 npm install
-cp .env.example .env.local
-npm run dev
+npm run preview
 ```
 
-Set `ADMIN_PASSWORD` in `.env.local`, then open <http://localhost:3000>. With no
-database filled in, everything is saved in a folder called `.data`. Go and Python
-are needed only for reading GitHub and Blogger; the rest works without them.
+It asks you to choose a password for `/admin` the first time, builds the
+site and runs it at <http://localhost:4000>. Use `npm run dev` instead while
+changing the code; that one is at <http://localhost:3000> and is slower.
+
+With no database filled in, everything is saved in a folder called `.data` on
+your computer. To use a real one, copy the settings you need from `.env.example`
+into `.env.local`. What you add then shows on the live site too, because both
+read the same database.
+
+Your GitHub repositories need [Go](https://go.dev), and Blogger links need
+Python. The rest works without them, and the live site needs neither.
 
 ## How it is made
 

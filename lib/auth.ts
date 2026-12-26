@@ -6,7 +6,7 @@ import { checkToken, makeToken, sign, signingKey } from "./secret.ts";
 export const SESSION = "desk_session";
 const DEVICE = "desk_device";
 const WEEK = 7 * 24 * 3600;
-const base = { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production" && process.env.DATABASE !== "files" } as const;
+const base = { httpOnly: true, sameSite: "lax", path: "/", secure: process.env.NODE_ENV === "production" && process.env.DATABASE !== "files" && process.env.LOCAL_SERVICES !== "1" } as const;
 
 export async function isAdmin() {
   const key = signingKey();

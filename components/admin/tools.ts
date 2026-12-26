@@ -22,6 +22,11 @@ export async function ask<T>(url: string): Promise<T> {
   const r = await fetch(url).catch(() => null);
   if (!r) throw new Error("Could not reach the site. Check your connection.");
   const data = await r.json().catch(() => null);
+  // On a laptop the usual reason is simply that Go or Python is not installed.
+  if (!data && process.env.NEXT_PUBLIC_LOCAL)
+    throw new Error(url.startsWith("/api/github")
+      ? "Reading GitHub needs Go on this computer (go.dev). Install it and start again. The live site doesn’t need this."
+      : "Reading links needs Python on this computer (python.org). Install it and start again. The live site doesn’t need this.");
   if (!r.ok || !data) throw new Error(data?.error ?? "The service did not answer. Try again in a minute.");
   return data as T;
 }

@@ -26,7 +26,7 @@ const csp = [
 ].join("; ");
 
 const config: NextConfig = {
-  env: { NEXT_PUBLIC_DESK: set.digest("hex").slice(0, 8) },
+  env: { NEXT_PUBLIC_DESK: set.digest("hex").slice(0, 8), NEXT_PUBLIC_LOCAL: local ? "1" : "" },
   poweredByHeader: false,
   reactStrictMode: true,
   devIndicators: false,
