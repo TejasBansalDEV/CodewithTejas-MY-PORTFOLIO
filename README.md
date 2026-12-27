@@ -19,6 +19,9 @@ You need a hosting account and one database. Both have free plans.
 ### 1. Pick a database
 
 The site works with any of these. Fill in one, and it finds out which by itself.
+On Vercel the quickest is Neon: after your first deploy, open the project's
+**Storage** tab, create a Neon database and connect it. Vercel adds the setting
+for you. Then deploy again.
 
 | Database | Settings to add | Good to know |
 | --- | --- | --- |
@@ -59,14 +62,14 @@ key that can read and write. That is `DBBYTE_API_KEY`.
 
 ### 2. Put it on Vercel
 
-1. In Vercel choose **Add New > Project** and pick this repository. Leave the build settings as they are.
+1. In Vercel choose **Add New > Project** and pick this repository. The preset should say **Next.js**. Leave the other build settings as they are. The project name can only use small letters, digits, `.`, `_` and `-`.
 2. Under **Environment Variables** add:
 
    | Name | Value |
    | --- | --- |
    | `ADMIN_PASSWORD` | The password for `/admin`. Use 14 characters or more. |
    | `CONTACT_EMAIL` | The address visitors can reveal. You can also set it later in the studio. |
-   | your database's settings | From step 1. |
+   | your database's settings | From step 1. Skip this if you will use the Storage tab. |
 
 3. Press **Deploy**. Every push to `main` puts the new version online.
 
@@ -139,7 +142,7 @@ with a scrambled code; a visitor's address is never stored.
 ### Change the desk
 
 ```bash
-pip install -r studio/requirements.txt
+pip install -r studio/packages.txt
 cd studio
 python desk.py preview /tmp/preview
 python desk.py build
